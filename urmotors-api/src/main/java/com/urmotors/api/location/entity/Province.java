@@ -32,12 +32,12 @@ public class Province {
     )
     private List<District> districts = new ArrayList<>();
 
-    public void addCounty(District district) {
+    public void addDistrict(District district) {
         districts.add(district);
         district.setProvince(this);
     }
 
-    public void removeCounty(District district) {
+    public void removeDistrict(District district) {
         districts.remove(district);
         district.setProvince(null);
     }
