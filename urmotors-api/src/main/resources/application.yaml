@@ -6,5 +6,7 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER}
+      audience: ${JWT_AUDIENCE}
       access-token-ttl: 15m
       refresh-token-ttl: 7d

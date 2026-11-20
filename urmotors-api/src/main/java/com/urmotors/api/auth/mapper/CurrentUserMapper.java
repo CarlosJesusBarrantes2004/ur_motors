@@ -25,7 +25,8 @@ public class CurrentUserMapper {
 
         return new CurrentUser(
                 Long.valueOf(userId),
-                roles, authorities
+                roles,
+                authorities
         );
     }
 }
