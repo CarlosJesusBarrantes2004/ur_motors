@@ -4,8 +4,6 @@ import java.util.Set;
 
 public record CurrentUser(
         Long userId,
-        String email,
-        Long employeeId,
         Set<String> roles,
         Set<String> authorities
 ) {
