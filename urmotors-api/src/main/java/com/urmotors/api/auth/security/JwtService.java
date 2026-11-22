@@ -1,7 +1,9 @@
 package com.urmotors.api.auth.security;
 
+import com.urmotors.api.auth.entity.RefreshToken;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.InvalidJwtException;
+import com.urmotors.api.auth.repository.RefreshTokenRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -18,15 +20,20 @@ import java.util.UUID;
 public class JwtService {
     private final SecretKey signinKey;
     private final JwtProperties properties;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final SecurityUtils securityUtils;
 
-    public JwtService(JwtProperties properties) {
+    public JwtService(JwtProperties properties, RefreshTokenRepository refreshTokenRepository, SecurityUtils securityUtils) {
         this.properties = properties;
         this.signinKey = Keys.hmacShaKeyFor(
                 properties.secret().getBytes(StandardCharsets.UTF_8)
         );
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.securityUtils = securityUtils;
     }
 
     public String generateAccessToken(UserAccount userAccount) {
+        String jti = UUID.randomUUID().toString();
         Instant now = Instant.now();
 
         return Jwts.builder()
@@ -40,7 +47,7 @@ public class JwtService {
                 .claim("roles", userAccount.getRolesCodes())
                 .claim("permissions", userAccount.getPermissionCodes())
                 .claim("token_type", "access")
-                .claim("jti", UUID.randomUUID().toString())
+                .claim("jti", jti)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(properties.accessTokenTtl())))
                 .signWith(signinKey)
@@ -48,20 +55,32 @@ public class JwtService {
     }
 
     public String generateRefreshToken(UserAccount userAccount) {
+        String jti = UUID.randomUUID().toString();
         Instant now = Instant.now();
+        Instant expiresAt = now.plus(properties.refreshTokenTtl());
 
-        return Jwts.builder()
+        String refreshToken = Jwts.builder()
                 .issuer(properties.issuer())
                 .audience()
                 .add(properties.audience())
                 .and()
                 .subject(String.valueOf(userAccount.getId()))
                 .claim("token_type", "refresh")
-                .claim("jti", UUID.randomUUID().toString())
+                .claim("jti", jti)
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(properties.refreshTokenTtl())))
+                .expiration(Date.from(expiresAt))
                 .signWith(signinKey)
                 .compact();
+
+        RefreshToken entity = new RefreshToken();
+        entity.setUserAccount(userAccount);
+        entity.setJti(jti);
+        entity.setTokenHash(securityUtils.hashToken(refreshToken));
+        entity.setExpiresAt(expiresAt);
+
+        refreshTokenRepository.save(entity);
+
+        return refreshToken;
     }
 
     public Claims validateAccessToken(String token) {
