@@ -72,13 +72,14 @@ public class AuthService {
             throw new InvalidCredentialsException("Usuario inactivo");
         }
 
+        String newAccessToken = jwtService.generateAccessToken(userAccount);
         String newRefreskToken = jwtService.generateRefreshToken(userAccount);
         String newJti = extractJti(newRefreskToken);
 
         storedToken.revoke(newJti);
 
         return new TokenResponse(
-                jwtService.generateAccessToken(userAccount),
+                newAccessToken,
                 newRefreskToken,
                 "Bearer"
         );
