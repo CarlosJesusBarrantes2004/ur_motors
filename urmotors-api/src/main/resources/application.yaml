@@ -1,6 +1,14 @@
 spring:
-  application:
-    name: urmotors-api
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      database-platform: org.hibernate.dialect.SQLServerDialect
 
 app:
   security:
