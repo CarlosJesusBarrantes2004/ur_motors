@@ -22,7 +22,6 @@ public class AuthController {
         return authService.login(loginRequest);
     }
 
-
     @PostMapping("/refresh")
     public TokenResponse refresh(
             @Valid @RequestBody RefreshTokenRequest refreshTokenRequest

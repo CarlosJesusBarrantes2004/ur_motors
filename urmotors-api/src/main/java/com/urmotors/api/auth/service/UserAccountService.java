@@ -1,16 +1,19 @@
 package com.urmotors.api.auth.service;
 
+import com.urmotors.api.auth.dto.ChangePasswordRequest;
 import com.urmotors.api.auth.dto.UserAccountRequest;
 import com.urmotors.api.auth.dto.UserAccountResponse;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.DuplicateUserEmailException;
+import com.urmotors.api.auth.exception.InvalidCredentialsException;
 import com.urmotors.api.auth.mapper.UserAccountMapper;
 import com.urmotors.api.auth.repository.RoleRepository;
 import com.urmotors.api.auth.repository.UserAccountRepository;
-import com.urmotors.api.auth.security.PasswordConfig;
 import com.urmotors.api.staff.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,8 +26,9 @@ public class UserAccountService {
     private final UserAccountRepository userAccountRepository;
     private final EmployeeRepository employeeRepository;
     private final RoleRepository roleRepository;
-    private final PasswordConfig passwordConfig;
     private final UserAccountMapper userAccountMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
 
     @PreAuthorize("hasAuthority('users:create')")
     @Transactional
@@ -60,5 +64,30 @@ public class UserAccountService {
 
         return Base64.getUrlEncoder()
                 .withoutPadding().encodeToString(bytes);
+    }
+
+    @Transactional
+    public void changePassword(
+            ChangePasswordRequest request,
+            Authentication authentication) {
+        Long userId = Long.valueOf((String) authentication.getPrincipal());
+        UserAccount userAccount = userAccountRepository.findById(userId)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (passwordEncoder.matches(
+                request.currentPassword(),
+                userAccount.getPasswordHash()
+        )) {
+            throw new InvalidCredentialsException();
+        }
+
+        userAccount.setPasswordHash(
+                passwordEncoder.encode(request.newPassword())
+        );
+        userAccount.setMustChangePassword(false);
+
+        userAccountRepository.save(userAccount);
+
+        authService.revokeAllSessions(userId);
     }
 }
