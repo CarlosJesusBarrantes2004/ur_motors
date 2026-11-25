@@ -27,7 +27,6 @@ public class DepartmentService {
     @Transactional
     public DepartmentResponse create(DepartmentRequest request) {
         Department department = departmentMapper.toEntity(request);
-        Department saved = departmentRepository.save(department);
-        return departmentMapper.toResponse(saved);
+        return departmentMapper.toResponse(departmentRepository.save(department));
     }
 }

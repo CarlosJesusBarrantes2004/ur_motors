@@ -29,9 +29,7 @@ public class ProvinceService {
         Province province = provinceMapper.toEntity(request);
         province.setDepartment(department);
 
-        Province saved = provinceRepository.save(province);
-
-        return provinceMapper.toResponse(saved);
+        return provinceMapper.toResponse(provinceRepository.save(province));
     }
 
     public List<ProvinceResponse> findByDepartment(Long departmentId) {
