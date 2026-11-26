@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PermissionRepository extends JpaRepository<Permission, Long> {
     boolean existsByCodeIgnoreCase(String code);
 
-    Page<Pageable> findByNameContainingIgnoreCaseOrCodeContainingIgnoreCase(
+    Page<Permission> findByNameContainingIgnoreCaseOrCodeContainingIgnoreCase(
             String name,
             String code,
             Pageable pageable
