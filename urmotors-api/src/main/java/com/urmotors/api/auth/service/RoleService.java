@@ -12,6 +12,7 @@ import com.urmotors.api.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class RoleService {
     private final PermissionRepository permissionRepository;
     private final RoleMapper roleMapper;
 
+    @PreAuthorize("hasAuthority('roles:read')")
     public Page<RoleResponse> findAll(String search, Pageable pageable) {
         Page<Role> roles;
 
@@ -40,12 +42,14 @@ public class RoleService {
         return roles.map(roleMapper::toResponse);
     }
 
+    @PreAuthorize("hasAuthority('roles:read')")
     public RoleResponse findById(Long id) {
         return roleRepository.findById(id)
                 .map(roleMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Rol no encontrado"));
     }
 
+    @PreAuthorize("hasAuthority('roles:create')")
     @Transactional
     public RoleResponse create(CreateRoleRequest request) {
         if (roleRepository.existsByCodeIgnoreCase(request.code())) {
@@ -59,6 +63,7 @@ public class RoleService {
         return roleMapper.toResponse(roleRepository.save(role));
     }
 
+    @PreAuthorize("hasAuthority('roles:update')")
     @Transactional
     public RoleResponse update(Long id, UpdateRoleRequest request) {
         Role role = roleRepository.findById(id)
@@ -73,6 +78,7 @@ public class RoleService {
         return roleMapper.toResponse(roleRepository.save(role));
     }
 
+    @PreAuthorize("hasAuthority('roles:delete')")
     @Transactional
     public void delete(Long id) {
         Role role = roleRepository.findById(id)

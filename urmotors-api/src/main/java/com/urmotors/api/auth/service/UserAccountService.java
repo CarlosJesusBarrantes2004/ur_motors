@@ -1,7 +1,7 @@
 package com.urmotors.api.auth.service;
 
 import com.urmotors.api.auth.dto.ChangePasswordRequest;
-import com.urmotors.api.auth.dto.UserAccountRequest;
+import com.urmotors.api.auth.dto.CreateUserAccountRequest;
 import com.urmotors.api.auth.dto.UserAccountResponse;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.DuplicateUserEmailException;
@@ -9,8 +9,11 @@ import com.urmotors.api.auth.exception.InvalidCredentialsException;
 import com.urmotors.api.auth.mapper.UserAccountMapper;
 import com.urmotors.api.auth.repository.RoleRepository;
 import com.urmotors.api.auth.repository.UserAccountRepository;
+import com.urmotors.api.common.exception.ResourceNotFoundException;
 import com.urmotors.api.staff.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,19 +33,41 @@ public class UserAccountService {
     private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
 
+    @PreAuthorize("hasAuthority('users:read')")
+    public Page<UserAccountResponse> findAll(String search, Pageable pageable) {
+        Page<UserAccount> userAccounts;
+
+        if (search == null || search.isBlank()) {
+            userAccounts = userAccountRepository.findAll(pageable);
+        } else {
+            userAccounts = userAccountRepository
+                    .findByEmailContainingIgnoreCase(search, pageable);
+        }
+
+        return userAccounts.map(userAccountMapper::toResponse);
+    }
+
+    @PreAuthorize("hasAuthority('users:read')")
+    public UserAccountResponse findById(Long id) {
+        return userAccountRepository.findById(id)
+                .map(userAccountMapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+    }
+
     @PreAuthorize("hasAuthority('users:create')")
     @Transactional
-    public UserAccountResponse create(UserAccountRequest request) {
+    public UserAccountResponse create(CreateUserAccountRequest request) {
         if (userAccountRepository.existsByEmail(request.email())) {
             throw new DuplicateUserEmailException("Ya existe un usuario con este email: " + request.email());
         }
 
         String temporaryPassword = generateTemporaryPassword();
+        String passwordHashed = passwordEncoder.encode(temporaryPassword);
 
         UserAccount userAccount = new UserAccount();
         userAccount.setEmployee(employeeRepository.getReferenceById(request.employeeId()));
         userAccount.setEmail(request.email());
-        userAccount.setPasswordHash(temporaryPassword);
+        userAccount.setPasswordHash(passwordHashed);
         userAccount.setActive(true);
         userAccount.setMustChangePassword(true);
 
@@ -50,9 +75,9 @@ public class UserAccountService {
                 userAccount.addRole(roleRepository.getReferenceById(roleId))
         );
 
-        UserAccount userSaved = userAccountRepository.save(userAccount);
-
-        return userAccountMapper.toResponse(userAccount);
+        return userAccountMapper.toResponse(
+                userAccountRepository.save(userAccount)
+        );
     }
 
     private String generateTemporaryPassword() {
@@ -63,7 +88,8 @@ public class UserAccountService {
         secureRandom.nextBytes(bytes);
 
         return Base64.getUrlEncoder()
-                .withoutPadding().encodeToString(bytes);
+                .withoutPadding()
+                .encodeToString(bytes);
     }
 
     @Transactional
