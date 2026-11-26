@@ -32,6 +32,7 @@ public class UserAccountService {
     private final UserAccountMapper userAccountMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
+    private final PasswordResetTokenService passwordResetTokenService;
 
     @PreAuthorize("hasAuthority('users:read')")
     public Page<UserAccountResponse> findAll(String search, Pageable pageable) {
@@ -65,7 +66,9 @@ public class UserAccountService {
         String passwordHashed = passwordEncoder.encode(temporaryPassword);
 
         UserAccount userAccount = new UserAccount();
-        userAccount.setEmployee(employeeRepository.getReferenceById(request.employeeId()));
+        userAccount.setEmployee(
+                employeeRepository.getReferenceById(request.employeeId())
+        );
         userAccount.setEmail(request.email());
         userAccount.setPasswordHash(passwordHashed);
         userAccount.setActive(true);
@@ -74,6 +77,10 @@ public class UserAccountService {
         request.roleIds().forEach(roleId ->
                 userAccount.addRole(roleRepository.getReferenceById(roleId))
         );
+
+        UserAccount saved = userAccountRepository.save(userAccount);
+
+        passwordResetTokenService
 
         return userAccountMapper.toResponse(
                 userAccountRepository.save(userAccount)

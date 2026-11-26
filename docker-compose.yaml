@@ -15,22 +15,36 @@ services:
             retries: 10
             start_period: 30s
 
+    mail:
+        image: axllent/mailpit
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+
     api:
         build:
             context: ./urmotors-api
         environment:
-            SPRING_PROFILES_ACTIVE: dev
-            DB_URL: jdbc:sqlserver://db:1433;databaseName=urmotors;encrypt=true;trustServerCertificate=true
-            DB_USERNAME: sa
+            SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+            DB_URL: ${DB_URL}
+            DB_USERNAME: ${DB_USERNAME}
             DB_PASSWORD: ${DB_PASSWORD}
             JWT_SECRET: ${JWT_SECRET}
-            JWT_ISSUER: urn:urmotors:api
-            JWT_AUDIENCE: urmotors-api
+            JWT_ISSUER: ${JWT_ISSUER}
+            JWT_AUDIENCE: ${JWT_AUDIENCE}
+            MAIL_HOST: ${MAIL_HOST}
+            MAIL_PORT: ${MAIL_PORT}
+            MAIL_USERNAME: ${MAIL_USERNAME}
+            MAIL_PASSWORD: ${MAIL_PASSWORD}
+            MAIL_FROM: ${MAIL_FROM}
+            FRONTEND_BASE_URL: ${FRONTEND_BASE_URL}
         ports:
             - "8080:8080"
         depends_on:
             db:
                 condition: service_healthy
+            mail:
+                condition: service_started
 
 volumes:
     sqlserver-data:
