@@ -80,11 +80,9 @@ public class UserAccountService {
 
         UserAccount saved = userAccountRepository.save(userAccount);
 
-        passwordResetTokenService
+        passwordResetTokenService.createAndSendResetLink(saved);
 
-        return userAccountMapper.toResponse(
-                userAccountRepository.save(userAccount)
-        );
+        return userAccountMapper.toResponse(saved);
     }
 
     private String generateTemporaryPassword() {
