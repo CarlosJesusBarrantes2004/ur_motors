@@ -1,27 +1,21 @@
 package com.urmotors.api.auth.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.urmotors.api.common.config.AppProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class EmailService {
     private final JavaMailSender mailSender;
-    private final String fromEmail;
+    private final AppProperties appProperties;
 
-    public EmailService(
-            JavaMailSender mailSender,
-            @Value("${app.mail.from}") String fromEmail
-    ) {
-        this.mailSender = mailSender;
-        this.fromEmail = fromEmail;
-    }
-
-    public void sendPasswordSetupEmail(String to, String resetUrl) {
+    public void sendPasswordResetEmail(String to, String resetUrl) {
         SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setFrom(fromEmail);
+        message.setFrom(appProperties.mail().from());
         message.setTo(to);
         message.setSubject("Configura tu contraseña de URMotors");
         message.setText("""
@@ -35,7 +29,9 @@ public class EmailService {
                 El enlace expira en 30 minutos.
                 
                 Si no solicitaste esta cuenta, ignora este mensaje.
-                """.formatted(resetUrl));
+                """
+                .formatted(resetUrl)
+        );
 
         mailSender.send(message);
     }

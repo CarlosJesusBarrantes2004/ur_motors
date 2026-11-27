@@ -1,5 +1,6 @@
 package com.urmotors.api.auth.service;
 
+import com.urmotors.api.auth.dto.ForgotPasswordRequest;
 import com.urmotors.api.auth.dto.LoginRequest;
 import com.urmotors.api.auth.dto.RefreshTokenRequest;
 import com.urmotors.api.auth.dto.TokenResponse;
@@ -11,6 +12,7 @@ import com.urmotors.api.auth.repository.RefreshTokenRepository;
 import com.urmotors.api.auth.repository.UserAccountRepository;
 import com.urmotors.api.auth.security.JwtService;
 import com.urmotors.api.auth.security.SecurityUtils;
+import com.urmotors.api.common.exception.ExpiredTokenException;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,12 +27,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final SecurityUtils securityUtils;
+    private final PasswordResetTokenService passwordResetTokenService;
 
     public TokenResponse login(LoginRequest request) {
         UserAccount userAccount = userAccountRepository.findByEmail(request.email())
                 .orElseThrow(InvalidCredentialsException::new);
 
-        if (!userAccount.isActive()) {
+        if (!userAccount.isActive() || userAccount.getPasswordHash() == null) {
             throw new InvalidCredentialsException();
         }
 
@@ -63,7 +66,7 @@ public class AuthService {
         }
 
         if (storedToken.isExpired()) {
-            throw new InvalidCredentialsException("Refresh token expirado");
+            throw new ExpiredTokenException("Refresh token expirado");
         }
 
         UserAccount userAccount = storedToken.getUserAccount();
@@ -91,6 +94,14 @@ public class AuthService {
 
         refreshTokenRepository.findByJtiAndRevokedFalse(claims.getId())
                 .ifPresent(refreshToken -> refreshToken.revoke(null));
+    }
+
+    @Transactional
+    public void requestPasswordReset(
+            ForgotPasswordRequest request
+    ) {
+        userAccountRepository.findByEmail(request.email())
+                .ifPresent(passwordResetTokenService::createAndSendResetLink);
     }
 
     @Transactional

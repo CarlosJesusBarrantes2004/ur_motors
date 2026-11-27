@@ -4,6 +4,7 @@ import com.urmotors.api.auth.entity.RefreshToken;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.InvalidJwtException;
 import com.urmotors.api.auth.repository.RefreshTokenRepository;
+import com.urmotors.api.common.config.AppProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -19,14 +20,14 @@ import java.util.UUID;
 @Component
 public class JwtService {
     private final SecretKey signinKey;
-    private final JwtProperties properties;
+    private final AppProperties appProperties;
     private final RefreshTokenRepository refreshTokenRepository;
     private final SecurityUtils securityUtils;
 
-    public JwtService(JwtProperties properties, RefreshTokenRepository refreshTokenRepository, SecurityUtils securityUtils) {
-        this.properties = properties;
+    public JwtService(AppProperties appProperties, RefreshTokenRepository refreshTokenRepository, SecurityUtils securityUtils) {
+        this.appProperties = appProperties;
         this.signinKey = Keys.hmacShaKeyFor(
-                properties.secret().getBytes(StandardCharsets.UTF_8)
+                appProperties.security().jwt().secret().getBytes(StandardCharsets.UTF_8)
         );
         this.refreshTokenRepository = refreshTokenRepository;
         this.securityUtils = securityUtils;
@@ -37,9 +38,9 @@ public class JwtService {
         Instant now = Instant.now();
 
         return Jwts.builder()
-                .issuer(properties.issuer())
+                .issuer(appProperties.security().jwt().issuer())
                 .audience()
-                .add(properties.audience())
+                .add(appProperties.security().jwt().audience())
                 .and()
                 .subject(String.valueOf(userAccount.getId()))
                 .claim("email", userAccount.getEmail())
@@ -49,7 +50,7 @@ public class JwtService {
                 .claim("token_type", "access")
                 .claim("jti", jti)
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(properties.accessTokenTtl())))
+                .expiration(Date.from(now.plus(appProperties.security().jwt().accessTokenTtl())))
                 .signWith(signinKey)
                 .compact();
     }
@@ -57,12 +58,12 @@ public class JwtService {
     public String generateRefreshToken(UserAccount userAccount) {
         String jti = UUID.randomUUID().toString();
         Instant now = Instant.now();
-        Instant expiresAt = now.plus(properties.refreshTokenTtl());
+        Instant expiresAt = now.plus(appProperties.security().jwt().refreshTokenTtl());
 
         String refreshToken = Jwts.builder()
-                .issuer(properties.issuer())
+                .issuer(appProperties.security().jwt().issuer())
                 .audience()
-                .add(properties.audience())
+                .add(appProperties.security().jwt().audience())
                 .and()
                 .subject(String.valueOf(userAccount.getId()))
                 .claim("token_type", "refresh")
@@ -103,8 +104,8 @@ public class JwtService {
         try {
             return Jwts.parser()
                     .verifyWith(signinKey)
-                    .requireIssuer(properties.issuer())
-                    .requireAudience(properties.audience())
+                    .requireIssuer(appProperties.security().jwt().issuer())
+                    .requireAudience(appProperties.security().jwt().audience())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();

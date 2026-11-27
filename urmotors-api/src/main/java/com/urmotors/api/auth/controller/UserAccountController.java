@@ -2,6 +2,7 @@ package com.urmotors.api.auth.controller;
 
 import com.urmotors.api.auth.dto.ChangePasswordRequest;
 import com.urmotors.api.auth.dto.CreateUserAccountRequest;
+import com.urmotors.api.auth.dto.UpdateUserRolesRequest;
 import com.urmotors.api.auth.dto.UserAccountResponse;
 import com.urmotors.api.auth.service.UserAccountService;
 import jakarta.validation.Valid;
@@ -30,7 +31,7 @@ public class UserAccountController {
     @GetMapping("/{id}")
     public UserAccountResponse findById(
             @PathVariable Long id
-    ){
+    ) {
         return userAccountService.findById(id);
     }
 
@@ -42,12 +43,42 @@ public class UserAccountController {
         return userAccountService.create(request);
     }
 
-    @PostMapping("/change-password")
+    @PatchMapping("/me/change-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
             Authentication authentication
     ) {
         userAccountService.changePassword(request, authentication);
+    }
+
+    @PostMapping("/{id}/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sendPasswordResetLink(@PathVariable Long id) {
+        userAccountService.sendPasswordResetLink(id);
+    }
+
+    @PatchMapping("/{id}/roles")
+    public UserAccountResponse updateRoles(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateUserRolesRequest request
+    ) {
+        return userAccountService.updateRoles(id, request);
+    }
+
+    @PatchMapping("/{id}/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activate(
+            @PathVariable Long id
+    ) {
+        userAccountService.changeStatus(id, true);
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deactivate(
+            @PathVariable Long id
+    ) {
+        userAccountService.changeStatus(id, false);
     }
 }

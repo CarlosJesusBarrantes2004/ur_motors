@@ -2,6 +2,7 @@ package com.urmotors.api.auth.service;
 
 import com.urmotors.api.auth.dto.ChangePasswordRequest;
 import com.urmotors.api.auth.dto.CreateUserAccountRequest;
+import com.urmotors.api.auth.dto.UpdateUserRolesRequest;
 import com.urmotors.api.auth.dto.UserAccountResponse;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.DuplicateUserEmailException;
@@ -20,9 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
-import java.util.Base64;
-
 @Service
 @RequiredArgsConstructor
 public class UserAccountService {
@@ -35,7 +33,10 @@ public class UserAccountService {
     private final PasswordResetTokenService passwordResetTokenService;
 
     @PreAuthorize("hasAuthority('users:read')")
-    public Page<UserAccountResponse> findAll(String search, Pageable pageable) {
+    public Page<UserAccountResponse> findAll(
+            String search,
+            Pageable pageable
+    ) {
         Page<UserAccount> userAccounts;
 
         if (search == null || search.isBlank()) {
@@ -59,18 +60,17 @@ public class UserAccountService {
     @Transactional
     public UserAccountResponse create(CreateUserAccountRequest request) {
         if (userAccountRepository.existsByEmail(request.email())) {
-            throw new DuplicateUserEmailException("Ya existe un usuario con este email: " + request.email());
+            throw new DuplicateUserEmailException(
+                    "Ya existe un usuario con este email: " + request.email()
+            );
         }
-
-        String temporaryPassword = generateTemporaryPassword();
-        String passwordHashed = passwordEncoder.encode(temporaryPassword);
 
         UserAccount userAccount = new UserAccount();
         userAccount.setEmployee(
                 employeeRepository.getReferenceById(request.employeeId())
         );
         userAccount.setEmail(request.email());
-        userAccount.setPasswordHash(passwordHashed);
+        userAccount.setPasswordHash(null);
         userAccount.setActive(true);
         userAccount.setMustChangePassword(true);
 
@@ -85,30 +85,54 @@ public class UserAccountService {
         return userAccountMapper.toResponse(saved);
     }
 
-    private String generateTemporaryPassword() {
-        SecureRandom secureRandom = new SecureRandom();
+    @PreAuthorize("hasAuthority('users:update')")
+    @Transactional
+    public UserAccountResponse updateRoles(
+            Long id, UpdateUserRolesRequest request
+    ) {
+        UserAccount userAccount = userAccountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        int TEMPORARY_PASSWORD_LENGTH = 24;
-        byte[] bytes = new byte[TEMPORARY_PASSWORD_LENGTH];
-        secureRandom.nextBytes(bytes);
+        userAccount.getRoles().clear();
 
-        return Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(bytes);
+        request.roleIds().forEach(roleId ->
+                userAccount.addRole(roleRepository.getReferenceById(roleId))
+        );
+
+        return userAccountMapper.toResponse(userAccountRepository.save(userAccount));
+    }
+
+    @PreAuthorize("hasAuthority('users:update')")
+    @Transactional
+    public void changeStatus(Long id, boolean active) {
+        UserAccount userAccount = userAccountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        userAccount.setActive(active);
+
+        userAccountRepository.save(userAccount);
     }
 
     @Transactional
     public void changePassword(
             ChangePasswordRequest request,
-            Authentication authentication) {
+            Authentication authentication
+    ) {
         Long userId = Long.valueOf((String) authentication.getPrincipal());
+
         UserAccount userAccount = userAccountRepository.findById(userId)
                 .orElseThrow(InvalidCredentialsException::new);
 
-        if (passwordEncoder.matches(
+        if (userAccount.getPasswordHash() == null) {
+            throw new InvalidCredentialsException();
+        }
+
+        boolean currentPasswordMatches = passwordEncoder.matches(
                 request.currentPassword(),
-                userAccount.getPasswordHash()
-        )) {
+                request.newPassword()
+        );
+
+        if (!currentPasswordMatches) {
             throw new InvalidCredentialsException();
         }
 
@@ -120,5 +144,16 @@ public class UserAccountService {
         userAccountRepository.save(userAccount);
 
         authService.revokeAllSessions(userId);
+    }
+
+    @PreAuthorize("hasAuthority('users:reset-password')")
+    @Transactional
+    public void sendPasswordResetLink(Long id) {
+        UserAccount userAccount = userAccountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        userAccount.setMustChangePassword(true);
+
+        passwordResetTokenService.createAndSendResetLink(userAccount);
     }
 }

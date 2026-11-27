@@ -1,9 +1,8 @@
 package com.urmotors.api.auth.controller;
 
-import com.urmotors.api.auth.dto.LoginRequest;
-import com.urmotors.api.auth.dto.RefreshTokenRequest;
-import com.urmotors.api.auth.dto.TokenResponse;
+import com.urmotors.api.auth.dto.*;
 import com.urmotors.api.auth.service.AuthService;
+import com.urmotors.api.auth.service.PasswordResetTokenService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final PasswordResetTokenService passwordResetTokenService;
 
     @PostMapping("/login")
     public TokenResponse login(
@@ -27,6 +27,22 @@ public class AuthController {
             @Valid @RequestBody RefreshTokenRequest refreshTokenRequest
     ) {
         return authService.refresh(refreshTokenRequest);
+    }
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request
+    ) {
+        authService.requestPasswordReset(request);
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(
+            @Valid @RequestBody CompletePasswordResetRequest request
+    ) {
+        passwordResetTokenService.completePasswordReset(request);
     }
 
     @PostMapping("/logout")
