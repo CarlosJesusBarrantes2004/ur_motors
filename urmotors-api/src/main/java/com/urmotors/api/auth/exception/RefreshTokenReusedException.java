@@ -1,11 +1,10 @@
 package com.urmotors.api.auth.exception;
 
-public class RefreshTokenReusedException extends RuntimeException {
-    public RefreshTokenReusedException() {
-        super();
-    }
+import com.urmotors.api.common.exception.DomainException;
+import org.springframework.http.HttpStatus;
 
-    public RefreshTokenReusedException(String message) {
-        super(message);
+public class RefreshTokenReusedException extends DomainException {
+    public RefreshTokenReusedException() {
+        super("El refresh token ya fue utilizado", HttpStatus.UNAUTHORIZED);
     }
 }

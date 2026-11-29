@@ -1,11 +1,10 @@
 package com.urmotors.api.auth.exception;
 
-public class InvalidResetTokenException extends RuntimeException {
-    public InvalidResetTokenException() {
-        super();
-    }
+import com.urmotors.api.common.exception.DomainException;
+import org.springframework.http.HttpStatus;
 
-    public InvalidResetTokenException(String message) {
-        super(message);
+public class InvalidResetTokenException extends DomainException {
+    public InvalidResetTokenException() {
+        super("El enlace de restablecimiento de contraseña no es válido", HttpStatus.BAD_REQUEST);
     }
 }

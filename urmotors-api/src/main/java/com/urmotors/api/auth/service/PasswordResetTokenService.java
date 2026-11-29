@@ -63,7 +63,7 @@ public class PasswordResetTokenService {
                 .orElseThrow(InvalidResetTokenException::new);
 
         if (resetToken.getExpiresAt().isBefore(Instant.now())) {
-            throw new ExpiredTokenException();
+            throw new ExpiredTokenException("Password Reset Token ha expirado");
         }
 
         UserAccount userAccount = resetToken.getUserAccount();

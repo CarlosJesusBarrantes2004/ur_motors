@@ -1,11 +1,10 @@
 package com.urmotors.api.common.exception;
 
-public class ExpiredTokenException extends RuntimeException {
-    public ExpiredTokenException() {
-        super();
-    }
+import org.springframework.http.HttpStatus;
 
+public class ExpiredTokenException extends DomainException {
+    
     public ExpiredTokenException(String message) {
-        super(message);
+        super(message, HttpStatus.UNAUTHORIZED);
     }
 }

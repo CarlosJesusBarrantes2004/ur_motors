@@ -1,11 +1,10 @@
 package com.urmotors.api.auth.exception;
 
-public class InvalidCredentialsException extends RuntimeException {
-    public InvalidCredentialsException() {
-        super();
-    }
+import com.urmotors.api.common.exception.DomainException;
+import org.springframework.http.HttpStatus;
 
-    public InvalidCredentialsException(String message) {
-        super(message);
+public class InvalidCredentialsException extends DomainException {
+    public InvalidCredentialsException() {
+        super("Credenciales inválidas", HttpStatus.UNAUTHORIZED);
     }
 }

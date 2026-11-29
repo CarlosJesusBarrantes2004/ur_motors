@@ -8,6 +8,7 @@ import com.urmotors.api.auth.entity.RefreshToken;
 import com.urmotors.api.auth.entity.UserAccount;
 import com.urmotors.api.auth.exception.InvalidCredentialsException;
 import com.urmotors.api.auth.exception.RefreshTokenReusedException;
+import com.urmotors.api.auth.exception.UnauthorizedException;
 import com.urmotors.api.auth.repository.RefreshTokenRepository;
 import com.urmotors.api.auth.repository.UserAccountRepository;
 import com.urmotors.api.auth.security.JwtService;
@@ -72,7 +73,7 @@ public class AuthService {
         UserAccount userAccount = storedToken.getUserAccount();
 
         if (!userAccount.isActive()) {
-            throw new InvalidCredentialsException("Usuario inactivo");
+            throw new UnauthorizedException("Usuario inactivo");
         }
 
         String newAccessToken = jwtService.generateAccessToken(userAccount);

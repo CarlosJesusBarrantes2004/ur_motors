@@ -110,7 +110,7 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
         } catch (JwtException | IllegalArgumentException exception) {
-            throw new InvalidJwtException("JWT inválido, expirado o no confiable");
+            throw new InvalidJwtException();
         }
     }
 
@@ -118,7 +118,7 @@ public class JwtService {
         String tokenType = claims.get("token_type", String.class);
 
         if (!expectedType.equals(tokenType)) {
-            throw new InvalidJwtException("Tipo de token inválido");
+            throw new InvalidJwtException();
         }
     }
 }

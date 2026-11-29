@@ -5,11 +5,11 @@ import com.urmotors.api.auth.dto.CreateUserAccountRequest;
 import com.urmotors.api.auth.dto.UpdateUserRolesRequest;
 import com.urmotors.api.auth.dto.UserAccountResponse;
 import com.urmotors.api.auth.entity.UserAccount;
-import com.urmotors.api.auth.exception.DuplicateUserEmailException;
 import com.urmotors.api.auth.exception.InvalidCredentialsException;
 import com.urmotors.api.auth.mapper.UserAccountMapper;
 import com.urmotors.api.auth.repository.RoleRepository;
 import com.urmotors.api.auth.repository.UserAccountRepository;
+import com.urmotors.api.common.exception.DuplicateResourceException;
 import com.urmotors.api.common.exception.ResourceNotFoundException;
 import com.urmotors.api.staff.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -60,7 +60,7 @@ public class UserAccountService {
     @Transactional
     public UserAccountResponse create(CreateUserAccountRequest request) {
         if (userAccountRepository.existsByEmail(request.email())) {
-            throw new DuplicateUserEmailException(
+            throw new DuplicateResourceException(
                     "Ya existe un usuario con este email: " + request.email()
             );
         }
