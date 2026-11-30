@@ -9,7 +9,9 @@ public record AppProperties(
         Security security,
         Mail mail
 ) {
-    public record Security(Jwt jwt) {
+    public record Security(
+            Jwt jwt
+    ) {
     }
 
     public record Jwt(

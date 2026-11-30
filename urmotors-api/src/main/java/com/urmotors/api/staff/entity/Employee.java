@@ -34,8 +34,12 @@ public class Employee {
     private boolean active;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "position_id", nullable = false)
-    private Position position;
+    @JoinColumn(name = "job_position_id", nullable = false)
+    private JobPosition jobPosition;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_type_id", nullable = false)
+    private EmployeeType employeeType;
 
     @OneToOne(
             mappedBy = "employee",
