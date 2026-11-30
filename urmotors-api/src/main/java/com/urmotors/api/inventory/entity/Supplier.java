@@ -25,5 +25,8 @@ public class Supplier {
     private String email;
 
     @Column(nullable = false, length = 150)
-    private String direction;
+    private String address;
+
+    @Column(nullable = false)
+    private boolean active;
 }
