@@ -1,6 +1,6 @@
 package com.urmotors.api.location.service;
 
-import com.urmotors.api.location.dto.DepartmentRequest;
+import com.urmotors.api.location.dto.CreateDepartmentRequest;
 import com.urmotors.api.location.dto.DepartmentResponse;
 import com.urmotors.api.location.entity.Department;
 import com.urmotors.api.location.mapper.DepartmentMapper;
@@ -25,7 +25,7 @@ public class DepartmentService {
     }
 
     @Transactional
-    public DepartmentResponse create(DepartmentRequest request) {
+    public DepartmentResponse create(CreateDepartmentRequest request) {
         Department department = departmentMapper.toEntity(request);
         return departmentMapper.toResponse(departmentRepository.save(department));
     }

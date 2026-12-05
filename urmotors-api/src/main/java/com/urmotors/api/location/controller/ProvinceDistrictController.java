@@ -1,6 +1,6 @@
 package com.urmotors.api.location.controller;
 
-import com.urmotors.api.location.dto.DistrictRequest;
+import com.urmotors.api.location.dto.CreateDistrictRequest;
 import com.urmotors.api.location.dto.DistrictResponse;
 import com.urmotors.api.location.service.DistrictService;
 import jakarta.validation.Valid;
@@ -24,7 +24,7 @@ public class ProvinceDistrictController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DistrictResponse create(@PathVariable Long provinceId,
-                                   @Valid @RequestBody DistrictRequest request) {
+                                   @Valid @RequestBody CreateDistrictRequest request) {
         return districtService.createForProvince(provinceId, request);
     }
 }

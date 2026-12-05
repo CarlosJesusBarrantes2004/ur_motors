@@ -1,7 +1,7 @@
 package com.urmotors.api.location.service;
 
 import com.urmotors.api.common.exception.ResourceNotFoundException;
-import com.urmotors.api.location.dto.ProvinceRequest;
+import com.urmotors.api.location.dto.CreateProvinceRequest;
 import com.urmotors.api.location.dto.ProvinceResponse;
 import com.urmotors.api.location.entity.Department;
 import com.urmotors.api.location.entity.Province;
@@ -22,7 +22,7 @@ public class ProvinceService {
     private final ProvinceMapper provinceMapper;
 
     @Transactional
-    public ProvinceResponse createForDepartment(Long departmentId, ProvinceRequest request) {
+    public ProvinceResponse createForDepartment(Long departmentId, CreateProvinceRequest request) {
         Department department = departmentRepository.findById(departmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Departamento no encontrado"));
 

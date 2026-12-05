@@ -1,6 +1,6 @@
 package com.urmotors.api.location.controller;
 
-import com.urmotors.api.location.dto.ProvinceRequest;
+import com.urmotors.api.location.dto.CreateProvinceRequest;
 import com.urmotors.api.location.dto.ProvinceResponse;
 import com.urmotors.api.location.service.ProvinceService;
 import jakarta.validation.Valid;
@@ -25,7 +25,7 @@ public class DepartmentProvinceController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProvinceResponse create(
             @PathVariable Long departmentId,
-            @Valid @RequestBody ProvinceRequest request
+            @Valid @RequestBody CreateProvinceRequest request
     ) {
         return provinceService.createForDepartment(departmentId, request);
     }

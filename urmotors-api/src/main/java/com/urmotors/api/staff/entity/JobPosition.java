@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "job_positions")
 @Getter
@@ -23,4 +26,9 @@ public class JobPosition {
 
     @Column(nullable = false)
     private boolean active;
+
+    @OneToMany(
+            mappedBy = "jobPosition"
+    )
+    private List<Employee> employees = new ArrayList<>();
 }

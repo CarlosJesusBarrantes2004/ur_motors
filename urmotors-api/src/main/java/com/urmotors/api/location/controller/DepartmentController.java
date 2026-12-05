@@ -1,6 +1,6 @@
 package com.urmotors.api.location.controller;
 
-import com.urmotors.api.location.dto.DepartmentRequest;
+import com.urmotors.api.location.dto.CreateDepartmentRequest;
 import com.urmotors.api.location.dto.DepartmentResponse;
 import com.urmotors.api.location.service.DepartmentService;
 import jakarta.validation.Valid;
@@ -23,7 +23,7 @@ public class DepartmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DepartmentResponse createDepartment(@Valid @RequestBody DepartmentRequest request) {
+    public DepartmentResponse createDepartment(@Valid @RequestBody CreateDepartmentRequest request) {
         return departmentService.create(request);
     }
 }
